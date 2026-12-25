@@ -1,0 +1,5 @@
+/var/*
+!/var/.gitkeep
+/config/local.php
+*.log
+__pycache__/

@@ -1,0 +1,27 @@
+#!/usr/bin/env php
+<?php
+declare(strict_types=1);
+umask(0007);
+require __DIR__.'/../src/bootstrap.php';
+require __DIR__.'/../src/scan.php';
+switch ($argv[1] ?? '') {
+    case 'init':
+        migrate();
+        echo "Database ready\n";
+        break;
+    case 'user:add':
+        $name = $argv[2] ?? '';
+        $pass = rtrim((string)fgets(STDIN),"\r\n");
+        if (trim($name)==='' || mb_strlen($name)>100 || strlen($pass)<12) {
+            fwrite(STDERR,"Username and password (12+ bytes via stdin) required\n"); exit(1);
+        }
+        query('INSERT INTO users(username,passhash) VALUES(?,?)',[$name,password_hash($pass,PASSWORD_ARGON2ID)]);
+        echo "User added\n";
+        break;
+    case 'scan':
+        scan(in_array('--full',$argv,true));
+        break;
+    default:
+        fwrite(STDERR,"init | user:add NAME | scan [--full]\n");
+        exit(1);
+}

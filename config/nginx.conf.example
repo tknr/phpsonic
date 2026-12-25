@@ -1,0 +1,16 @@
+# Include inside an existing HTTPS server. Match music in local.php.
+location ^~ /phpsonic/rest/ {
+    access_log off;
+    include fastcgi_params;
+    fastcgi_param SCRIPT_FILENAME /opt/phpsonic/public/index.php;
+    fastcgi_pass unix:/run/php/php8.5-fpm.sock;
+}
+location ^~ /_phpsonic/ {
+    internal;
+    alias /srv/music/;
+    disable_symlinks on;
+    access_log off;
+    sendfile on;
+    add_header Cache-Control "private, no-store" always;
+    add_header X-Content-Type-Options nosniff always;
+}
